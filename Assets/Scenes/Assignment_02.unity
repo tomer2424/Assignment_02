@@ -384,8 +384,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ac3d25a9a43c24a43ad74fa9ff57b936, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   moveSpeed: 6
+  hitFlashDuration: 0.1
 --- !u!212 &276551200
 SpriteRenderer:
   serializedVersion: 2
@@ -549,7 +550,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 276551199}
-        m_TargetAssemblyTypeName: PlayerMovement, Assembly-CSharp
+        m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
         m_MethodName: Hurt
         m_Mode: 1
         m_Arguments:
@@ -564,7 +565,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 276551199}
-        m_TargetAssemblyTypeName: PlayerMovement, Assembly-CSharp
+        m_TargetAssemblyTypeName: PlayerController, Assembly-CSharp
         m_MethodName: Die
         m_Mode: 1
         m_Arguments:
@@ -597,7 +598,7 @@ GameObject:
   m_Component:
   - component: {fileID: 328531655}
   m_Layer: 0
-  m_Name: Spawn 1
+  m_Name: Spawn_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -629,7 +630,7 @@ GameObject:
   - component: {fileID: 476505414}
   - component: {fileID: 476505415}
   m_Layer: 0
-  m_Name: Down
+  m_Name: Boundry_Down
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -707,7 +708,7 @@ GameObject:
   - component: {fileID: 505361451}
   - component: {fileID: 505361452}
   m_Layer: 0
-  m_Name: Right
+  m_Name: Boundry_Right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1031,8 +1032,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e52a8da2e04d0e4983479b74a95d687, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  enemyPrefab: {fileID: 8401469803726040553, guid: 2df2d4165c1b41646bafa7b37c8b318b, type: 3}
-  hardEnemyPrefab: {fileID: 384408140656277485, guid: 03e6f3889cd78a74690e1b552a9ac495, type: 3}
+  enemyPrefabs:
+  - {fileID: 8274107777097966088, guid: 48adc93ef5869f04d9d27aa0f7744755, type: 3}
+  - {fileID: 384408140656277485, guid: 03e6f3889cd78a74690e1b552a9ac495, type: 3}
   spawnLocations:
   - {fileID: 328531655}
   - {fileID: 964465032}
@@ -1148,7 +1150,7 @@ GameObject:
   - component: {fileID: 785137267}
   - component: {fileID: 785137268}
   m_Layer: 0
-  m_Name: Up
+  m_Name: Boundry_Up
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1225,7 +1227,7 @@ GameObject:
   m_Component:
   - component: {fileID: 964465032}
   m_Layer: 0
-  m_Name: Spawn 2
+  m_Name: Spawn_Middle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1406,7 +1408,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1783611749}
   m_Layer: 0
-  m_Name: Spawn 3
+  m_Name: Spawn_Bottom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1540,7 +1542,7 @@ GameObject:
   - component: {fileID: 2090014492}
   - component: {fileID: 2090014493}
   m_Layer: 0
-  m_Name: Left
+  m_Name: Boundry_Left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

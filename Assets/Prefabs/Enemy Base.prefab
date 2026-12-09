@@ -178,7 +178,7 @@ GameObject:
   - component: {fileID: 3407266348531500707}
   - component: {fileID: 3476901925862539176}
   m_Layer: 7
-  m_Name: Enemy
+  m_Name: Enemy Base
   m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -357,7 +357,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 32669b6b0a544134e8afe3909f58820f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::EnemyMovement
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   timeBetweenAttacks: 2
   detectionRange: {fileID: 4706915331352933637}
   flipDeadZone: 0.1
@@ -382,7 +382,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 3407266348531500707}
-        m_TargetAssemblyTypeName: EnemyMovement, Assembly-CSharp
+        m_TargetAssemblyTypeName: EnemyController, Assembly-CSharp
         m_MethodName: Hurt
         m_Mode: 1
         m_Arguments:
@@ -397,7 +397,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 3407266348531500707}
-        m_TargetAssemblyTypeName: EnemyMovement, Assembly-CSharp
+        m_TargetAssemblyTypeName: EnemyController, Assembly-CSharp
         m_MethodName: Die
         m_Mode: 1
         m_Arguments:

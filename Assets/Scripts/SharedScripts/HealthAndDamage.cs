@@ -45,9 +45,4 @@ public class HealthAndDamage : MonoBehaviour
     {
         return damage;
     }
-
-    public bool IsDead()
-    {
-        return health <= 0;
-    }
 }

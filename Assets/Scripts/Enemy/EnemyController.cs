@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class EnemyMovement : MonoBehaviour
+public class EnemyController : MonoBehaviour
 {
     private Rigidbody2D rb;
     private GameObject player;
@@ -15,11 +15,17 @@ public class EnemyMovement : MonoBehaviour
     public float moveSpeed = 5.0f;
     private bool facingRight = true;
     private bool isDead = false;
-    private Coroutine attackCoroutine;
+    private float lastAttackTime = -Mathf.Infinity;
 
     public float blinkDuration = 1.0f;
     public float blinkInterval = 0.1f;
     private string dieAnimationName = "Enemy_Die";
+
+    private string isWalkingParam = "isWalking";
+    private string isAttackingParam = "isAttacking";
+    private string hurtParam = "hurt";
+    private string dieParam = "die";
+    private string busyTag = "Busy";
     private SpriteRenderer sr;
 
     private void Awake()
@@ -32,7 +38,7 @@ public class EnemyMovement : MonoBehaviour
         if (rb == null || anim == null || sr == null || detectionRange == null || player == null ||
             moveSpeed <= 0 || timeBetweenAttacks < 0 || blinkInterval <= 0 || blinkDuration < 0)
         {
-            Debug.LogError(gameObject.name + ": EnemyMovement has a missing reference or an invalid value");
+            Debug.LogError(gameObject.name + ": EnemyController has a missing reference or an invalid value");
             enabled = false;
         }
     }
@@ -56,24 +62,36 @@ public class EnemyMovement : MonoBehaviour
         if (!HasTarget())
         {
             StopAttacking();
-            anim.SetBool("isWalking", false);
+            anim.SetBool(isWalkingParam, false);
             return;
         }
 
         if (TryToDetectPlayer())             
         {
-            anim.SetBool("isWalking", false);
-            if (attackCoroutine == null)
+            anim.SetBool(isWalkingParam, false);
+            if (CanAttack())
             {
-                attackCoroutine = StartCoroutine(AttackLoop());
+                Attack();
             }
             return;
         }
 
         StopAttacking();                      
-        anim.SetBool("isWalking", true);
-        rb.MovePosition(Vector2.MoveTowards(transform.position, player.transform.position,
-                                            moveSpeed * Time.fixedDeltaTime));
+        anim.SetBool(isWalkingParam, true);
+        Vector2 playerPosition = GetPlayerPosition();
+        MoveTowards(playerPosition);
+    }
+
+    private Vector2 GetPlayerPosition()
+    {
+        return player.transform.position;
+    }
+
+    private void MoveTowards(Vector2 targetPosition)
+    {
+        float step = moveSpeed * Time.fixedDeltaTime;
+        Vector2 newPosition = Vector2.MoveTowards(rb.position, targetPosition, step);
+        rb.MovePosition(newPosition);
     }
 
     private bool HasTarget()
@@ -81,28 +99,25 @@ public class EnemyMovement : MonoBehaviour
         return player != null;
     }
 
-    private IEnumerator AttackLoop()
+    private bool CanAttack()
     {
-        while (true)
-        {
-            yield return new WaitForSeconds(timeBetweenAttacks);
-            anim.SetTrigger("isAttacking");
-        }
+        return Time.time >= lastAttackTime + timeBetweenAttacks;
+    }
+
+    private void Attack()
+    {
+        anim.SetTrigger(isAttackingParam);
+        lastAttackTime = Time.time;
     }
 
     private void StopAttacking()
     {
-        if (attackCoroutine != null)
-        {
-            StopCoroutine(attackCoroutine);
-            attackCoroutine = null;
-        }
-        anim.ResetTrigger("isAttacking");     
+        anim.ResetTrigger(isAttackingParam);
     }
 
     private bool IsBusy()
     {
-        return anim.GetCurrentAnimatorStateInfo(0).IsTag("Busy");
+        return anim.GetCurrentAnimatorStateInfo(0).IsTag(busyTag);
     }
 
     public void Hurt()
@@ -112,7 +127,7 @@ public class EnemyMovement : MonoBehaviour
             return;
         }
         StopAttacking();
-        anim.SetTrigger("hurt");
+        anim.SetTrigger(hurtParam);
     }
 
     public void Die()
@@ -123,8 +138,8 @@ public class EnemyMovement : MonoBehaviour
         }
         isDead = true;
         StopAttacking();
-        anim.SetBool("isWalking", false);
-        anim.SetTrigger("die");
+        anim.SetBool(isWalkingParam, false);
+        anim.SetTrigger(dieParam);
         StartCoroutine(BlinkAndDisappear());
     }
 

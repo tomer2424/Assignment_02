@@ -2,16 +2,19 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-public class PlayerMovement : MonoBehaviour
+public class PlayerController : MonoBehaviour
 {
     private Rigidbody2D rb;
     private Animator anim;
     private SpriteRenderer sr;
 
     private string punchingAnimationName = "Player_punch";
+    private string speedParam = "speed";
+    private string isPunchingParam = "isPunching";
 
 
     public float moveSpeed;
+    public float hitFlashDuration = 0.1f;
     private Vector2 movementVector;
     private bool facingRight = true;
 
@@ -30,6 +33,11 @@ public class PlayerMovement : MonoBehaviour
         if (moveSpeed <= 0)
         {
             Debug.LogWarning(gameObject.name + ": moveSpeed must be greater than 0");
+        }
+
+        if (hitFlashDuration < 0)
+        {
+            Debug.LogWarning(gameObject.name + ": hitFlashDuration can't be negative");
         }
     }
 
@@ -60,11 +68,11 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleAnimations()
     {
-        anim.SetFloat("speed", movementVector.sqrMagnitude);
+        anim.SetFloat(speedParam, movementVector.sqrMagnitude);
 
         if (Mouse.current.leftButton.wasPressedThisFrame && !UtilityFunctions.IsAnimationPlaying(anim, punchingAnimationName))
         {
-            anim.SetTrigger("isPunching");
+            anim.SetTrigger(isPunchingParam);
         }
     }
 
@@ -133,7 +141,7 @@ public class PlayerMovement : MonoBehaviour
         {
             return;
         }
-        StartCoroutine(hit());
+        StartCoroutine(HitFlash());
     }
 
     public void Die()
@@ -142,10 +150,10 @@ public class PlayerMovement : MonoBehaviour
         Destroy(gameObject);
     }
 
-    private IEnumerator hit()
+    private IEnumerator HitFlash()
     {
         sr.color = Color.red;
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(hitFlashDuration);
         sr.color = Color.white;
     }
 }

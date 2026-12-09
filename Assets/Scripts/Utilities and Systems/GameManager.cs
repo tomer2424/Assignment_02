@@ -3,20 +3,18 @@ using UnityEngine;
 
 public class GameManager : MonoBehaviour
 {
-    public GameObject enemyPrefab;
-    public GameObject hardEnemyPrefab;
+    public GameObject[] enemyPrefabs;
     public Transform[] spawnLocations;
 
     private bool gameOver = false;
     public TextMeshProUGUI resultText;
-    private HealthAndDamage enemyHealth;
 
     private void Start()
     {
-        if (enemyPrefab == null || hardEnemyPrefab == null || resultText == null ||
+        if (resultText == null || enemyPrefabs == null || enemyPrefabs.Length == 0 ||
             spawnLocations == null || spawnLocations.Length == 0)
         {
-            Debug.LogError(gameObject.name + ": GameManager has a missing reference or no spawn locations");
+            Debug.LogError(gameObject.name + ": GameManager has a missing reference, no enemy prefabs or no spawn locations");
             enabled = false;
             return;
         }
@@ -24,12 +22,6 @@ public class GameManager : MonoBehaviour
         resultText.gameObject.SetActive(false);
 
         Transform spawnPoint = spawnLocations[Random.Range(0, spawnLocations.Length)];
-        GameObject prefab = enemyPrefab;
-        if (Random.Range(0, 2) == 1)
-        {
-            prefab = hardEnemyPrefab;
-        }
-
         if (spawnPoint == null)
         {
             Debug.LogError(gameObject.name + ": one of the spawn locations is empty");
@@ -37,29 +29,28 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        GameObject prefab = enemyPrefabs[Random.Range(0, enemyPrefabs.Length)];
+        if (prefab == null)
+        {
+            Debug.LogError(gameObject.name + ": one of the enemy prefabs is empty");
+            enabled = false;
+            return;
+        }
+
         GameObject enemy = Instantiate(prefab, spawnPoint.position, Quaternion.identity);
-        enemyHealth = enemy.GetComponent<HealthAndDamage>();
+        HealthAndDamage enemyHealth = enemy.GetComponent<HealthAndDamage>();
 
         if (enemyHealth == null)
         {
             Debug.LogError(gameObject.name + ": the enemy prefab has no HealthAndDamage");
             enabled = false;
-        }
-    }
-
-    private void Update()
-    {
-        if (gameOver)
-        {
             return;
         }
-        if (enemyHealth.IsDead())
-        {
-            PlayerWon();
-        }
+
+        enemyHealth.whenDie.AddListener(PlayerWon);
     }
 
-    public void PlayerWon()
+    private void PlayerWon()
     {
         ShowResult("You Won");
     }
